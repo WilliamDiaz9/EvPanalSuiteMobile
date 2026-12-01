@@ -188,11 +188,62 @@ La app detecta sola si está en un emulador o en un celular y elige la direcció
 
 ## Pruebas unitarias
 
-> Pendiente: completar con los tests y el porcentaje de cobertura.
+Los tests están en `app/src/test/` y se hicieron con **JUnit 4**, **MockK** (para crear servicios falsos sin usar internet), **kotlinx-coroutines-test** (para probar corrutinas) y **Kotest** (para escribir las comparaciones, por ejemplo `shouldBe`).
+
+Hay **64 tests** y todos pasan. Se prueba la lógica de la app: ViewModels, Repositories, permisos por rol y manejo de errores de la API.
+
+| Archivo de test | Qué prueba | Tests |
+|---|---|---|
+| `AuthViewModelTest` | Qué usuario está activo y cómo se guarda la sesión | 6 |
+| `TicketViewModelTest` | Cargar, cambiar estado, asignar, comentar y eliminar tickets | 11 |
+| `CreateTicketViewModelTest` | Formulario de crear ticket y sus validaciones | 9 |
+| `ProviderStatusViewModelTest` | Pantalla de estado de proveedores (API externa) | 2 |
+| `AuthRepositoryTest` | Login y lista de usuarios | 5 |
+| `TicketRepositoryTest` | CRUD de tickets contra el servicio | 8 |
+| `ProviderStatusRepositoryTest` | Consulta a las páginas de estado | 5 |
+| `PermissionsTest` | Qué puede hacer cada rol | 11 |
+| `ApiErrorsTest` | Convertir errores técnicos en mensajes simples | 6 |
+| `ExampleUnitTest` | Test de ejemplo que trae Android Studio | 1 |
+
+### Cobertura
+
+La cobertura se midió con **Run Tests with Coverage** de Android Studio:
+
+| Capa | Cobertura de líneas |
+|---|---|
+| `repository` | 100% |
+| `viewmodel` | 99% |
+| `model` | 98% |
+
+El total del proyecto es más bajo (32%) porque las pantallas de Compose (`ui`), la creación de objetos (`di`) y las notificaciones (`util`) no se prueban con tests unitarios. Los tests se enfocan en ViewModel y Repository, que es la lógica de la app.
+
+![Cobertura de los tests](docs/cobertura-tests.png)
+
+Para correrlos: en Android Studio, clic derecho sobre la carpeta `com (test)` y elegir **Run 'Tests in 'com''**.
 
 ## APK firmado
 
-> Pendiente: agregar capturas del APK generado y del archivo `.jks`.
+El APK de release está firmado con una llave **solo académica** (no sirve para publicar en Play Store).
+
+| Archivo | Ubicación |
+|---|---|
+| APK firmado | `release/PanalSuite-release.apk` |
+| Llave (keystore) | `app/panalsuite-academico.jks` |
+
+- **Alias de la llave:** `panalsuite`
+- **Contraseña (solo académica):** `duoc2026`
+
+Se generó en Android Studio con **Build → Generate Signed App Bundle / APK… → APK → release**.
+
+### Archivos en el repositorio
+
+![APK y llave en GitHub](docs/apk-jks-github.png)
+
+### Verificación de la firma
+
+Se comprobó con `apksigner verify`, que indica `Verifies` y muestra el certificado de la llave (`CN=Axel, OU=DuocUc`):
+
+![Verificación de la firma del APK](docs/apk-firmado-verificacion.png)
 
 ## Estructura del proyecto
 
@@ -214,4 +265,4 @@ app/src/main/java/com/duoc/evpanalsuitemobile/
 El trabajo se hizo con Git y GitHub entre los dos integrantes. Las tareas se repartieron así:
 
 - **Axel Contreras**: pantallas, integración con los microservicios, API externa, almacenamiento local y backend.
-- **Alexis Encalada**: pantalla de login, notificaciones y documentación.
+- **Alexis Encalada**: notificaciones y tests unitarios (permisos por rol, manejo de errores de la API y estado de proveedores).
