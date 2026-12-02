@@ -18,7 +18,7 @@ Proyecto de la asignatura **Desarrollo de Aplicaciones Móviles (DSY1105)**, Duo
 
 ## ¿Qué hace la app?
 
-- **Login** con usuario y contraseña. La sesión queda guardada, así que al volver a abrir la app no hay que entrar de nuevo.
+- **Selector de usuario**: la app entra directo con el último usuario que se usó (se guarda en el teléfono con DataStore) y se puede cambiar de rol desde la lista de tickets. Si no hay ninguno guardado, entra como Admin.
 - **Lista de tickets** según el rol de la persona.
 - **Crear ticket** con título, descripción, categoría, sucursal y prioridad. El formulario valida los campos.
 - **Detalle del ticket**: cambiar el estado, asignarlo a un resolutor, agregar comentarios y ver el historial.
@@ -93,17 +93,20 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    A["Splash"] --> B{"¿Sesión guardada?"}
-    B -- Sí --> D["Lista de tickets"]
-    B -- No --> C["Login"]
-    C --> D
-    D --> E["Detalle del ticket"]
-    D --> F["Crear ticket"]
-    D --> G["Estado de proveedores"]
-    D --> H["Panel supervisor"]
-    F -->|"se crea el ticket"| N1["Notificación"]
+    A["Splash"] --> B{"¿Hay usuario guardado?"}
+    B -- Sí --> C["Entra con el último usuario/rol usado"]
+    B -- No --> D["Entra como Admin por defecto"]
+    C --> E["Lista de tickets"]
+    D --> E
+    E -->|"selector de usuario"| F["Cambia de rol y lo guarda"]
     F --> E
-    E -->|"cambio de estado"| N2["Notificación"]
+    E --> G["Detalle del ticket"]
+    E --> H["Crear ticket"]
+    E --> I["Estado de proveedores"]
+    E --> J["Panel supervisor"]
+    H -->|"se crea el ticket"| N1["Notificación: ticket creado"]
+    H --> G
+    G -->|"cambio de estado"| N2["Notificación: ticket actualizado"]
 ```
 
 ## Servicios (backend)
@@ -121,7 +124,7 @@ La app no guarda los tickets en el celular: los pide a dos microservicios que co
 
 | Método | Ruta | Qué hace |
 |---|---|---|
-| POST | `/api/auth/login` | Iniciar sesión |
+| POST | `/api/auth/login` | Iniciar sesión (disponible en el backend; la app usa el selector de usuario) |
 | GET | `/api/users` | Listar usuarios (se puede filtrar con `?role=RESOLVER`) |
 | GET | `/api/users/{id}` | Ver un usuario |
 
